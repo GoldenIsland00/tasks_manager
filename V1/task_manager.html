@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدیریت تسک‌ها</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* متغیرهای تم */
+        :root {
+            --bg: #f4f6f9;
+            --card-bg: #ffffff;
+            --text: #333;
+            --border: #ddd;
+            --shadow: 0 4px 12px rgba(0,0,0,0.08);
+            --input-bg: #fff;
+            --header-bg: #2c3e50;
+            --header-text: #fff;
+            --btn-primary: #3498db;
+            --btn-danger: #e74c3c;
+            --btn-success: #2ecc71;
+            --btn-hover: #2980b9;
+        }
+        body.dark {
+            --bg: #1e272e;
+            --card-bg: #2f3640;
+            --text: #ecf0f1;
+            --border: #3d4a5b;
+            --shadow: 0 4px 12px rgba(0,0,0,0.4);
+            --input-bg: #3d4a5b;
+            --header-bg: #1a1a2e;
+            --header-text: #ecf0f1;
+            --btn-primary: #2980b9;
+            --btn-danger: #c0392b;
+            --btn-success: #27ae60;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            transition: background 0.3s, color 0.3s;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        /* header */
+        .header {
+            background: var(--header-bg);
+            color: var(--header-text);
+            padding: 20px 25px;
+            border-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+        }
+        .header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--header-text);
+            font-size: 1.8rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .theme-toggle:hover {
+            transform: scale(1.1);
+        }
+        /* upload area */
+        .upload-area {
+            background: var(--card-bg);
+            border: 2px dashed var(--border);
+            border-radius: 16px;
+            padding: 30px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: background 0.3s;
+            cursor: pointer;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        .upload-label {
+            display: inline-block;
+            padding: 12px 28px;
+            background: var(--btn-primary);
+            color: #fff;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .upload-label:hover {
+            background: var(--btn-hover);
+        }
+        .upload-area p {
+            margin-top: 10px;
+            color: var(--text);
+            opacity: 0.7;
+        }
+        /* toolbar */
+        .toolbar {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .toolbar .btn {
+            padding: 10px 22px;
+            border: none;
+            border-radius: 30px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--btn-primary);
+            color: #fff;
+        }
+        .toolbar .btn-success {
+            background: var(--btn-success);
+        }
+        .toolbar .btn-danger {
+            background: var(--btn-danger);
+        }
+        .toolbar .btn:hover {
+            filter: brightness(0.9);
+            transform: translateY(-2px);
+        }
+        /* task list */
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .task-card {
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            transition: 0.2s;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .task-card:hover {
+            box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+        }
+        .task-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+        .task-row .field {
+            flex: 1 1 200px;
+            min-width: 150px;
+        }
+        .task-row label {
+            font-size: 0.85rem;
+            opacity: 0.7;
+            display: block;
+            margin-bottom: 3px;
+        }
+        .task-row input, .task-row textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--input-bg);
+            color: var(--text);
+            font-size: 0.95rem;
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        .task-row textarea {
+            resize: vertical;
+            min-height: 50px;
+        }
+        .task-row input:focus, .task-row textarea:focus {
+            outline: none;
+            border-color: var(--btn-primary);
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.2);
+        }
+        .task-check {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .task-check input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--btn-success);
+        }
+        .task-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .task-actions .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 5px 8px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+        .task-actions .btn-icon:hover {
+            background: rgba(0,0,0,0.05);
+        }
+        .task-actions .btn-icon.delete:hover {
+            color: var(--btn-danger);
+        }
+        .task-card.done {
+            opacity: 0.75;
+            border-right: 5px solid var(--btn-success);
+        }
+        .task-card.done .task-check label {
+            text-decoration: line-through;
+        }
+        /* empty state */
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: var(--text);
+            opacity: 0.6;
+        }
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+        /* footer */
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            opacity: 0.5;
+            font-size: 0.9rem;
+        }
+        /* Responsive */
+        @media (max-width: 600px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .task-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .task-row .field {
+                flex: 1 1 100%;
+            }
+            .toolbar {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- header -->
+        <header class="header">
+            <h1><i class="fas fa-tasks"></i> مدیریت تسک‌ها</h1>
+            <div class="header-actions">
+                <button class="theme-toggle" id="themeToggle" title="تغییر تم">
+                    <i class="fas fa-moon"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- upload -->
+        <div class="upload-area" id="uploadArea">
+            <input type="file" id="fileInput" accept=".json">
+            <label for="fileInput" class="upload-label">
+                <i class="fas fa-upload"></i> بارگذاری فایل JSON
+            </label>
+            <p>فایل شامل لیست تسک‌ها با فیلدهای title, description, link, time, done</p>
+        </div>
+
+        <!-- toolbar -->
+        <div class="toolbar">
+            <div>
+                <button class="btn" id="addTaskBtn"><i class="fas fa-plus-circle"></i> افزودن تسک جدید</button>
+                <button class="btn btn-success" id="exportBtn"><i class="fas fa-download"></i> خروجی (همه)</button>
+                <button class="btn btn-success" id="exportDoneBtn"><i class="fas fa-check-circle"></i> خروجی انجام‌شده‌ها</button>
+            </div>
+            <div>
+                <button class="btn btn-danger" id="clearAllBtn"><i class="fas fa-trash-alt"></i> پاک کردن همه</button>
+            </div>
+        </div>
+
+        <!-- task list -->
+        <div id="taskList" class="task-list">
+            <!-- dynamic -->
+        </div>
+
+        <div class="footer">
+            <span>تعداد تسک‌ها: <span id="taskCount">0</span></span>
+        </div>
+    </div>
+
+    <script>
+        (function(){
+            // state
+            let tasks = [];
+            let nextId = 1;
+
+            // DOM refs
+            const taskListEl = document.getElementById('taskList');
+            const fileInput = document.getElementById('fileInput');
+            const uploadArea = document.getElementById('uploadArea');
+            const addBtn = document.getElementById('addTaskBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const exportDoneBtn = document.getElementById('exportDoneBtn');
+            const clearAllBtn = document.getElementById('clearAllBtn');
+            const themeToggle = document.getElementById('themeToggle');
+            const taskCountSpan = document.getElementById('taskCount');
+
+            // load from localStorage
+            function loadFromStorage() {
+                const stored = localStorage.getItem('tasksData');
+                if (stored) {
+                    try {
+                        const parsed = JSON.parse(stored);
+                        if (Array.isArray(parsed)) {
+                            tasks = parsed;
+                            // ensure each task has id
+                            tasks.forEach(t => { if (!t.id) t.id = nextId++; });
+                            // update nextId
+                            const maxId = tasks.reduce((max, t) => t.id > max ? t.id : max, 0);
+                            if (maxId >= nextId) nextId = maxId + 1;
+                            return true;
+                        }
+                    } catch(e) {}
+                }
+                return false;
+            }
+
+            function saveToStorage() {
+                localStorage.setItem('tasksData', JSON.stringify(tasks));
+            }
+
+            // render tasks
+            function render() {
+                if (tasks.length === 0) {
+                    taskListEl.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-inbox"></i>
+                            <p>هیچ تسکی وجود ندارد. یک فایل JSON بارگذاری کنید یا تسک جدید اضافه کنید.</p>
+                        </div>
+                    `;
+                    taskCountSpan.textContent = '0';
+                    return;
+                }
+
+                let html = '';
+                tasks.forEach((task, index) => {
+                    const doneClass = task.done ? 'done' : '';
+                    const checkedAttr = task.done ? 'checked' : '';
+                    const title = task.title || '';
+                    const description = task.description || '';
+                    const link = task.link || '';
+                    const time = task.time || '';
+
+                    html += `
+                        <div class="task-card ${doneClass}" data-index="${index}">
+                            <div class="task-row">
+                                <div class="task-check field" style="flex:0 0 auto;">
+                                    <input type="checkbox" class="task-done" data-index="${index}" ${checkedAttr}>
+                                    <label>انجام شده</label>
+                                </div>
+                                <div class="field" style="flex:2;">
+                                    <label>عنوان</label>
+                                    <input type="text" class="task-title" data-index="${index}" value="${escapeHtml(title)}" placeholder="عنوان تسک">
+                                </div>
+                                <div class="field" style="flex:1.5;">
+                                    <label>زمان</label>
+                                    <input type="datetime-local" class="task-time" data-index="${index}" value="${time}">
+                                </div>
+                            </div>
+                            <div class="task-row">
+                                <div class="field" style="flex:2;">
+                                    <label>توضیحات</label>
+                                    <textarea class="task-desc" data-index="${index}" placeholder="توضیحات ...">${escapeHtml(description)}</textarea>
+                                </div>
+                                <div class="field" style="flex:1.5;">
+                                    <label>لینک</label>
+                                    <input type="url" class="task-link" data-index="${index}" value="${escapeHtml(link)}" placeholder="https://...">
+                                </div>
+                                <div class="task-actions">
+                                    <button class="btn-icon delete" data-index="${index}" title="حذف تسک"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                taskListEl.innerHTML = html;
+                taskCountSpan.textContent = tasks.length;
+
+                // attach events to dynamic elements
+                // checkboxes
+                document.querySelectorAll('.task-done').forEach(cb => {
+                    cb.addEventListener('change', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            tasks[idx].done = this.checked;
+                            saveToStorage();
+                            render(); // re-render to update class
+                        }
+                    });
+                });
+
+                // title
+                document.querySelectorAll('.task-title').forEach(inp => {
+                    inp.addEventListener('input', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            tasks[idx].title = this.value;
+                            saveToStorage();
+                        }
+                    });
+                });
+
+                // description
+                document.querySelectorAll('.task-desc').forEach(ta => {
+                    ta.addEventListener('input', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            tasks[idx].description = this.value;
+                            saveToStorage();
+                        }
+                    });
+                });
+
+                // link
+                document.querySelectorAll('.task-link').forEach(inp => {
+                    inp.addEventListener('input', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            tasks[idx].link = this.value;
+                            saveToStorage();
+                        }
+                    });
+                });
+
+                // time
+                document.querySelectorAll('.task-time').forEach(inp => {
+                    inp.addEventListener('change', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            tasks[idx].time = this.value;
+                            saveToStorage();
+                        }
+                    });
+                });
+
+                // delete buttons
+                document.querySelectorAll('.btn-icon.delete').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const idx = parseInt(this.dataset.index);
+                        if (!isNaN(idx) && tasks[idx]) {
+                            if (confirm('آیا از حذف این تسک مطمئن هستید؟')) {
+                                tasks.splice(idx, 1);
+                                saveToStorage();
+                                render();
+                            }
+                        }
+                    });
+                });
+            }
+
+            // simple escape for innerHTML
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            // add new task
+            function addTask() {
+                const newTask = {
+                    id: nextId++,
+                    title: 'تسک جدید',
+                    description: '',
+                    link: '',
+                    time: '',
+                    done: false
+                };
+                tasks.push(newTask);
+                saveToStorage();
+                render();
+                // scroll to new task
+                const cards = document.querySelectorAll('.task-card');
+                if (cards.length > 0) {
+                    cards[cards.length-1].scrollIntoView({ behavior: 'smooth' });
+                }
+            }
+
+            // export all tasks
+            function exportTasks(onlyDone = false) {
+                let data = tasks;
+                if (onlyDone) {
+                    data = tasks.filter(t => t.done === true);
+                }
+                if (data.length === 0) {
+                    alert('هیچ تسکی برای خروجی وجود ندارد.');
+                    return;
+                }
+                // prepare export: remove internal id? keep for consistency
+                const exportData = data.map(t => ({
+                    title: t.title || '',
+                    description: t.description || '',
+                    link: t.link || '',
+                    time: t.time || '',
+                    done: t.done || false
+                }));
+                const json = JSON.stringify(exportData, null, 2);
+                const blob = new Blob([json], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const now = new Date();
+                const dateStr = now.toISOString().slice(0,10);
+                const suffix = onlyDone ? '_done' : '_all';
+                a.download = `tasks_export${suffix}_${dateStr}.json`;
+                a.href = url;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+
+            // clear all
+            function clearAll() {
+                if (tasks.length === 0) return;
+                if (confirm('آیا از پاک کردن همه تسک‌ها مطمئن هستید؟')) {
+                    tasks = [];
+                    saveToStorage();
+                    render();
+                }
+            }
+
+            // load from file
+            function loadFromFile(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        if (Array.isArray(data)) {
+                            // map to our structure
+                            const newTasks = data.map((item, idx) => ({
+                                id: nextId++,
+                                title: item.title || item.name || `تسک ${idx+1}`,
+                                description: item.description || item.desc || '',
+                                link: item.link || item.url || '',
+                                time: item.time || item.date || '',
+                                done: item.done || item.completed || false
+                            }));
+                            // if tasks already exist, ask to replace or merge?
+                            if (tasks.length > 0) {
+                                if (!confirm('تسک‌های موجود پاک می‌شوند. ادامه می‌دهید؟')) {
+                                    return;
+                                }
+                            }
+                            tasks = newTasks;
+                            saveToStorage();
+                            render();
+                        } else {
+                            alert('فایل JSON باید شامل یک آرایه از تسک‌ها باشد.');
+                        }
+                    } catch(err) {
+                        alert('خطا در خواندن فایل: ' + err.message);
+                    }
+                };
+                reader.readAsText(file);
+            }
+
+            // theme toggle
+            function toggleTheme() {
+                document.body.classList.toggle('dark');
+                const icon = themeToggle.querySelector('i');
+                if (document.body.classList.contains('dark')) {
+                    icon.className = 'fas fa-sun';
+                } else {
+                    icon.className = 'fas fa-moon';
+                }
+                localStorage.setItem('theme', document.body.classList.contains('dark') ? 'dark' : 'light');
+            }
+
+            // init theme
+            function initTheme() {
+                const stored = localStorage.getItem('theme');
+                if (stored === 'dark') {
+                    document.body.classList.add('dark');
+                    themeToggle.querySelector('i').className = 'fas fa-sun';
+                } else {
+                    document.body.classList.remove('dark');
+                    themeToggle.querySelector('i').className = 'fas fa-moon';
+                }
+            }
+
+            // Event listeners
+            function init() {
+                // load from storage
+                const hasStorage = loadFromStorage();
+                if (!hasStorage) {
+                    // default sample tasks
+                    tasks = [
+                        { id: nextId++, title: 'نمونه تسک ۱', description: 'این یک توضیح نمونه است.', link: 'https://example.com', time: '2026-08-02T10:00', done: false },
+                        { id: nextId++, title: 'نمونه تسک ۲', description: 'توضیح دیگر', link: '', time: '2026-08-03T14:30', done: true }
+                    ];
+                    saveToStorage();
+                }
+                render();
+                initTheme();
+
+                // file upload
+                fileInput.addEventListener('change', function(e) {
+                    if (this.files && this.files.length > 0) {
+                        loadFromFile(this.files[0]);
+                    }
+                    this.value = ''; // reset
+                });
+
+                uploadArea.addEventListener('dragover', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--btn-primary)';
+                });
+                uploadArea.addEventListener('dragleave', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                });
+                uploadArea.addEventListener('drop', function(e) {
+                    e.preventDefault();
+                    this.style.borderColor = 'var(--border)';
+                    const files = e.dataTransfer.files;
+                    if (files.length > 0) {
+                        const file = files[0];
+                        if (file.type === 'application/json' || file.name.endsWith('.json')) {
+                            loadFromFile(file);
+                        } else {
+                            alert('لطفاً یک فایل JSON انتخاب کنید.');
+                        }
+                    }
+                });
+
+                // add task
+                addBtn.addEventListener('click', addTask);
+
+                // export
+                exportBtn.addEventListener('click', function() { exportTasks(false); });
+                exportDoneBtn.addEventListener('click', function() { exportTasks(true); });
+
+                // clear all
+                clearAllBtn.addEventListener('click', clearAll);
+
+                // theme toggle
+                themeToggle.addEventListener('click', toggleTheme);
+
+                // keyboard shortcut: Ctrl+Shift+N for new task? optional
+                document.addEventListener('keydown', function(e) {
+                    if (e.ctrlKey && e.shiftKey && (e.key === 'N' || e.key === 'n')) {
+                        e.preventDefault();
+                        addTask();
+                    }
+                });
+            }
+
+            // start
+            init();
+        })();
+    </script>
+</body>
+</html>
